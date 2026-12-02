@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="light">
 
 <head>
 <meta charset="UTF-8">
@@ -9,78 +9,115 @@
 <link rel="icon" type="image/x-icon" href="Bennett.ico" />
 <link rel="shortcut icon" type="image/x-icon" href="Bennett.ico" />
 
+<!-- 저장된 테마(없으면 시스템 설정)를 첫 페인트 전에 적용해 깜빡임을 막는다 -->
+<script>
+(function () {
+  try {
+    var t = JSON.parse(localStorage.getItem('bennett.theme'));
+    if (t !== 'light' && t !== 'dark') {
+      t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- Mac 에서는 SF Pro / Apple SD Gothic Neo 를 그대로 쓰고,
+     그 외 환경에서는 Apple 서체에 맞춰 설계된 Pretendard 로 대체한다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
 <style>
 /* ============================================================
-   BENNETT BARCODE 3.0 — "Industrial Instrument Panel"
-   차콜 + 안전 주황. 각진 형태. 헤어라인 격자.
+   BENNETT BARCODE 3.0 — Apple Human Interface 스타일
+   시스템 컬러 · 그룹 리스트 · 세그먼트 컨트롤 · 머티리얼 블러
    ============================================================ */
 
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --rail-w: 236px;
-  --f-sans: 'IBM Plex Sans KR', system-ui, -apple-system, sans-serif;
-  --f-mono: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace;
-  --ease: cubic-bezier(.2, .8, .2, 1);
-  --r: 2px;
+  --side-w: 248px;
+  --f-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Pretendard Variable", Pretendard,
+            "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", system-ui, sans-serif;
+  --f-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Pretendard Variable", monospace;
+  --ease: cubic-bezier(.25, .1, .25, 1);
+  --spring: cubic-bezier(.32, .72, 0, 1);
+  --r-sm: 8px;
+  --r: 12px;
+  --r-lg: 16px;
   --card-w: 380px;
 }
 
-[data-theme="dark"] {
-  --bg:          #0E0F12;
-  --panel:       #15161A;
-  --panel-2:     #1B1D22;
-  --raised:      #23262C;
-  --line:        rgba(255,255,255,.09);
-  --line-2:      rgba(255,255,255,.16);
-  --text:        #E9E7E2;
-  --dim:         #9A978F;
-  --faint:       #67655F;
-  --accent:      #FF5A1F;
-  --accent-ink:  #FFFFFF;
-  --accent-soft: rgba(255,90,31,.13);
-  --accent-line: rgba(255,90,31,.42);
-  --ok:          #35D07F;
-  --ok-soft:     rgba(53,208,127,.14);
-  --warn:        #FFB020;
-  --bad:         #FF4D3D;
-  --bad-soft:    rgba(255,77,61,.12);
-  --paper:       #FBFAF7;
-  --paper-ink:   #16150F;
-  --grain:       .035;
-  --shadow:      0 1px 0 rgba(255,255,255,.03), 0 12px 28px -18px rgba(0,0,0,.9);
+[data-theme="light"] {
+  color-scheme: light;
+  --bg:          #F5F5F7;
+  --bg-blur:     rgba(245,245,247,.86);
+  --side:        #EBEBEE;
+  --card:        #FFFFFF;
+  --fill:        rgba(118,118,128,.12);
+  --fill-2:      rgba(118,118,128,.18);
+  --fill-3:      rgba(118,118,128,.26);
+  --sep:         rgba(60,60,67,.13);
+  --label:       #1D1D1F;
+  --label-2:     #6E6E73;
+  --label-3:     #A1A1A6;
+  --accent:      #0071E3;
+  --accent-hi:   #0077ED;
+  --accent-tint: rgba(0,113,227,.10);
+  --ring:        rgba(0,113,227,.32);
+  --green:       #34C759;
+  --red:         #FF3B30;
+  --red-ink:     #D70015;
+  --red-tint:    rgba(255,59,48,.10);
+  --orange:      #FF9500;
+  --warn:        #C93400;
+  --orange-tint: rgba(255,149,0,.14);
+  --src-a:       #0071E3;
+  --src-b:       #AF52DE;
+  --src-c:       #FF9500;
+  --seg-thumb:   #FFFFFF;
+  --material:    rgba(255,255,255,.82);
+  --stage:       #E8E8ED;
+  --stage-dot:   rgba(0,0,0,.10);
+  --shadow-card: 0 0 0 .5px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.05), 0 8px 24px -12px rgba(0,0,0,.12);
+  --shadow-pop:  0 0 0 .5px rgba(0,0,0,.08), 0 12px 40px -10px rgba(0,0,0,.22);
 }
 
-[data-theme="light"] {
-  --bg:          #E6E3DC;
-  --panel:       #F2F0EA;
-  --panel-2:     #FAF8F4;
-  --raised:      #FFFFFF;
-  --line:        rgba(24,21,16,.14);
-  --line-2:      rgba(24,21,16,.26);
-  --text:        #16150F;
-  --dim:         #5B564C;
-  --faint:       #8A857A;
-  --accent:      #D8430C;
-  --accent-ink:  #FFFFFF;
-  --accent-soft: rgba(216,67,12,.10);
-  --accent-line: rgba(216,67,12,.40);
-  --ok:          #16794A;
-  --ok-soft:     rgba(22,121,74,.12);
-  --warn:        #A96A00;
-  --bad:         #C0341F;
-  --bad-soft:    rgba(192,52,31,.10);
-  --paper:       #FFFFFF;
-  --paper-ink:   #16150F;
-  --grain:       .022;
-  --shadow:      0 1px 2px rgba(24,21,16,.07), 0 10px 24px -20px rgba(24,21,16,.5);
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:          #1C1C1E;
+  --bg-blur:     rgba(28,28,30,.86);
+  --side:        #242426;
+  --card:        #2C2C2E;
+  --fill:        rgba(118,118,128,.24);
+  --fill-2:      rgba(118,118,128,.32);
+  --fill-3:      rgba(118,118,128,.42);
+  --sep:         rgba(255,255,255,.10);
+  --label:       #F5F5F7;
+  --label-2:     #98989D;
+  --label-3:     #636366;
+  --accent:      #0A84FF;
+  --accent-hi:   #409CFF;
+  --accent-tint: rgba(10,132,255,.18);
+  --ring:        rgba(10,132,255,.45);
+  --green:       #30D158;
+  --red:         #FF453A;
+  --red-ink:     #FF6961;
+  --red-tint:    rgba(255,69,58,.16);
+  --orange:      #FF9F0A;
+  --warn:        #FF9F0A;
+  --orange-tint: rgba(255,159,10,.18);
+  --src-a:       #0A84FF;
+  --src-b:       #BF5AF2;
+  --src-c:       #FF9F0A;
+  --seg-thumb:   #636366;
+  --material:    rgba(44,44,46,.84);
+  --stage:       #141416;
+  --stage-dot:   rgba(255,255,255,.08);
+  --shadow-card: 0 0 0 .5px rgba(255,255,255,.06), 0 10px 28px -14px rgba(0,0,0,.7);
+  --shadow-pop:  0 0 0 .5px rgba(255,255,255,.10), 0 16px 44px -10px rgba(0,0,0,.6);
 }
 
 html, body { height: 100%; }
@@ -88,518 +125,610 @@ html, body { height: 100%; }
 body {
   margin: 0;
   font-family: var(--f-sans);
-  font-weight: 400;
+  font-size: 14px;
+  letter-spacing: -.005em;
   background: var(--bg);
-  color: var(--text);
+  color: var(--label);
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-/* 그레인 텍스처 — 평면적인 색면에 종이 같은 밀도를 준다 */
-body::after {
-  content: '';
-  position: fixed; inset: 0;
-  pointer-events: none; z-index: 9999;
-  opacity: var(--grain);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+::selection { background: var(--accent-tint); }
 
-::selection { background: var(--accent); color: var(--accent-ink); }
-
-::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar { width: 11px; height: 11px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--line-2); border: 3px solid transparent; background-clip: content-box; }
-::-webkit-scrollbar-thumb:hover { background: var(--faint); background-clip: content-box; }
-
-/* ---------- 타이포 유틸 ---------- */
-.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
-.tag {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--faint);
+::-webkit-scrollbar-thumb {
+  background: var(--fill-3);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
 }
+::-webkit-scrollbar-thumb:hover { background: var(--label-3); background-clip: content-box; }
+
+button { font-family: inherit; }
+:focus-visible { outline: none; }
+button:focus-visible,
+select:focus-visible { box-shadow: 0 0 0 3px var(--ring); }
 
 /* ============================================================
    레이아웃
    ============================================================ */
 .app { display: flex; height: 100vh; }
 
-/* ---------- 좌측 카테고리 레일 ---------- */
-.rail {
-  width: var(--rail-w);
+/* ---------- 사이드바 ---------- */
+.side {
+  width: var(--side-w);
   flex: none;
-  background: var(--panel);
-  border-right: 1px solid var(--line);
+  background: var(--side);
+  border-right: 1px solid var(--sep);
   display: flex; flex-direction: column;
+  padding: 20px 12px 14px;
   z-index: 30;
 }
 
-.rail-head {
-  padding: 20px 18px 18px;
-  border-bottom: 1px solid var(--line);
+.side-head {
   display: flex; align-items: center; gap: 11px;
+  padding: 2px 8px 22px;
 }
 
-.mark {
-  width: 32px; height: 32px; flex: none;
-  background: var(--accent);
-  color: var(--accent-ink);
+/* 앱 아이콘 — 스캐너 디바이스 같은 그라파이트 스퀘어클 */
+.app-icon {
+  width: 38px; height: 38px; flex: none;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #48484C 0%, #1C1C1E 100%);
+  color: #FFFFFF;
   display: grid; place-items: center;
-  font-family: var(--f-mono);
-  font-weight: 600; font-size: 15px;
+  box-shadow:
+    inset 0 0 0 .5px rgba(255,255,255,.22),
+    inset 0 1px 0 rgba(255,255,255,.18),
+    0 1px 2px rgba(0,0,0,.18),
+    0 6px 14px -6px rgba(0,0,0,.45);
   position: relative;
+  overflow: hidden;
 }
-/* 안전 스트라이프 — 현장 장비의 시각 언어 */
-.mark::after {
+.app-icon svg { width: 22px; height: 22px; }
+/* 스캔 라인 */
+.app-icon::after {
   content: '';
-  position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
-  background: repeating-linear-gradient(-45deg,
-    rgba(0,0,0,.55) 0 3px, transparent 3px 6px);
+  position: absolute; left: 6px; right: 6px; top: 50%;
+  height: 1.5px; margin-top: -.75px;
+  background: #FF453A;
+  border-radius: 1px;
+  box-shadow: 0 0 6px rgba(255,69,58,.9);
 }
 
-.rail-title { font-size: 14px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
-.rail-sub { font-family: var(--f-mono); font-size: 10px; color: var(--faint); letter-spacing: .1em; margin-top: 2px; }
+.side-title { font-size: 15px; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; }
+.side-sub { font-size: 12px; color: var(--label-2); margin-top: 1px; }
 
-.rail-nav { padding: 14px 10px; display: flex; flex-direction: column; gap: 3px; }
+.side-nav { display: flex; flex-direction: column; gap: 2px; }
 
 .nav-item {
-  position: relative;
-  display: flex; align-items: flex-start; gap: 11px;
-  padding: 12px 12px 12px 14px;
-  border: 1px solid transparent;
-  border-radius: var(--r);
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 8px;
+  border: none;
+  border-radius: var(--r-sm);
   background: none;
-  color: var(--dim);
-  font-family: var(--f-sans); font-size: 13px; font-weight: 500;
-  text-align: left; cursor: pointer;
-  transition: color .18s var(--ease), background .18s var(--ease), border-color .18s var(--ease);
+  color: var(--label);
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s var(--ease);
 }
-.nav-item::before {
-  content: '';
-  position: absolute; left: 0; top: 50%;
-  width: 2px; height: 0;
-  background: var(--accent);
-  transform: translateY(-50%);
-  transition: height .28s var(--ease);
+.nav-item:hover { background: var(--fill); }
+.nav-item.active { background: var(--fill-2); }
+
+/* 시스템 설정 스타일의 컬러 아이콘 타일 */
+.nav-icon {
+  width: 28px; height: 28px; flex: none;
+  border-radius: 7px;
+  display: grid; place-items: center;
+  color: #FFFFFF;
+  background: linear-gradient(180deg, var(--c1), var(--c2));
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.22), 0 .5px 1.5px rgba(0,0,0,.18);
 }
-.nav-item:hover { color: var(--text); background: var(--panel-2); }
-.nav-item.active {
-  color: var(--text);
-  background: var(--accent-soft);
-  border-color: var(--accent-line);
-}
-.nav-item.active::before { height: 100%; }
-.nav-item svg { width: 17px; height: 17px; flex: none; margin-top: 1px; stroke-width: 1.6; }
-.nav-item.active svg { color: var(--accent); }
-.nav-label { line-height: 1.35; }
+.nav-icon svg { width: 17px; height: 17px; }
+.nav-item[data-view="gen"]   .nav-icon { --c1: #3EA1FF; --c2: #0066DD; }
+.nav-item[data-view="print"] .nav-icon { --c1: #7D7AFF; --c2: #4F4CD8; }
+
+.nav-label { font-weight: 500; line-height: 1.3; min-width: 0; }
 .nav-note {
   display: block;
-  font-family: var(--f-mono); font-size: 9.5px;
-  letter-spacing: .08em; color: var(--faint);
-  margin-top: 3px; text-transform: uppercase;
+  font-size: 11.5px; font-weight: 400;
+  color: var(--label-2);
+  margin-top: 1px;
 }
-.nav-item.active .nav-note { color: var(--accent); opacity: .85; }
 
-.rail-foot {
+.side-foot {
   margin-top: auto;
-  padding: 14px 18px;
-  border-top: 1px solid var(--line);
+  padding: 0 6px 0 8px;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
-.rail-ver { font-family: var(--f-mono); font-size: 10px; color: var(--faint); letter-spacing: .08em; }
+.side-ver { font-size: 12px; color: var(--label-3); font-variant-numeric: tabular-nums; }
 
 /* 테마 스위치 */
 .theme-btn {
   width: 30px; height: 30px;
   display: grid; place-items: center;
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  color: var(--dim); cursor: pointer;
-  transition: all .18s var(--ease);
+  background: var(--fill);
+  border: none;
+  border-radius: 50%;
+  color: var(--label-2);
+  cursor: pointer;
+  transition: background .15s var(--ease), color .15s var(--ease);
 }
-.theme-btn:hover { color: var(--accent); border-color: var(--accent-line); }
-.theme-btn svg { width: 15px; height: 15px; stroke-width: 1.7; }
-[data-theme="dark"] .icon-sun { display: block; }
-[data-theme="dark"] .icon-moon { display: none; }
-[data-theme="light"] .icon-sun { display: none; }
+.theme-btn:hover { background: var(--fill-2); color: var(--label); }
+.theme-btn svg { width: 15px; height: 15px; stroke-width: 1.8; }
+[data-theme="dark"]  .icon-sun  { display: block; }
+[data-theme="dark"]  .icon-moon { display: none; }
+[data-theme="light"] .icon-sun  { display: none; }
 [data-theme="light"] .icon-moon { display: block; }
 
 /* ---------- 메인 ---------- */
-.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
 
 .view { flex: 1; min-height: 0; flex-direction: column; display: none; }
-.view.active { display: flex; animation: viewIn .32s var(--ease) both; }
-@keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.view.active { display: flex; animation: viewIn .35s var(--ease) both; }
+@keyframes viewIn { from { opacity: 0; } to { opacity: 1; } }
 
 .topbar {
-  padding: 16px 22px;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
-  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 22px 28px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
   flex: none;
 }
-.topbar h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.015em; }
-.topbar .sub { font-family: var(--f-mono); font-size: 10.5px; color: var(--faint); letter-spacing: .1em; margin-top: 3px; text-transform: uppercase; }
-.topbar-actions { display: flex; gap: 8px; flex: none; }
+/* 시스템 설정 패널 머리 — 아이콘 타일 + 제목 + 설명 */
+.pane-head { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.pane-icon {
+  width: 44px; height: 44px; flex: none;
+  border-radius: 11px;
+  display: grid; place-items: center;
+  color: #FFFFFF;
+  background: linear-gradient(180deg, var(--c1), var(--c2));
+  box-shadow:
+    inset 0 0 0 .5px rgba(255,255,255,.22),
+    0 1px 2px rgba(0,0,0,.12),
+    0 6px 14px -6px var(--c2);
+}
+.pane-icon svg { width: 24px; height: 24px; }
+#view-gen   .pane-icon { --c1: #3EA1FF; --c2: #0066DD; }
+#view-print .pane-icon { --c1: #7D7AFF; --c2: #4F4CD8; }
+
+.topbar h1 {
+  margin: 0;
+  font-size: 22px; font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.25;
+}
+.topbar .sub { font-size: 13px; color: var(--label-2); margin-top: 2px; }
+.topbar-actions { display: flex; gap: 8px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
 
 /* ---------- 버튼 ---------- */
 .btn {
-  display: inline-flex; align-items: center; gap: 7px;
-  padding: 9px 14px;
-  font-family: var(--f-sans); font-size: 12.5px; font-weight: 500;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r);
-  background: var(--panel-2);
-  color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px;
+  padding: 0 15px;
+  font-size: 13px; font-weight: 500;
+  border: none;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--label);
   cursor: pointer; white-space: nowrap;
-  transition: all .16s var(--ease);
+  transition: background .15s var(--ease), transform .12s var(--ease), opacity .15s var(--ease);
 }
-.btn svg { width: 15px; height: 15px; stroke-width: 1.7; flex: none; }
-.btn:hover:not(:disabled) { background: var(--raised); border-color: var(--faint); transform: translateY(-1px); }
-.btn:active:not(:disabled) { transform: none; }
-.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn svg { width: 15px; height: 15px; stroke-width: 1.8; flex: none; transition: transform .3s var(--spring); }
+.btn:hover:not(:disabled) { background: var(--fill-2); }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn:disabled { opacity: .4; cursor: default; }
 
-.btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 600;
-}
-.btn-primary:hover:not(:disabled) {
-  background: var(--accent); border-color: var(--accent);
-  filter: brightness(1.1);
-  box-shadow: 0 6px 18px -8px var(--accent);
-}
-.btn-danger:hover:not(:disabled) { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
-.btn-sm { padding: 6px 10px; font-size: 11.5px; }
-.btn-icon { padding: 9px; }
+.btn-primary { background: var(--accent); color: #FFFFFF; }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hi); }
 
-/* ---------- 설정 툴바 ---------- */
-.toolbar {
-  padding: 11px 22px;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel-2);
-  display: flex; align-items: center; gap: 22px;
-  flex: none; flex-wrap: wrap;
-}
-.ctl { display: flex; align-items: center; gap: 9px; }
-.ctl > .tag { flex: none; }
+.btn-danger { color: var(--red-ink); }
+.btn-danger:hover:not(:disabled) { background: var(--red-tint); }
 
+.btn-sm { padding: 0 12px; }
+
+/* ---------- 폼 컨트롤 ---------- */
 select, input[type="text"], input[type="number"] {
-  font-family: var(--f-mono); font-size: 12px;
-  padding: 7px 10px;
-  background: var(--bg);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  transition: border-color .16s var(--ease), box-shadow .16s var(--ease);
+  font-family: var(--f-sans);
+  font-size: 13px;
+  height: 32px;
+  color: var(--label);
+  background-color: var(--fill);
+  border: none;
+  border-radius: var(--r-sm);
+  transition: box-shadow .15s var(--ease), background-color .15s var(--ease);
 }
-select { font-family: var(--f-sans); cursor: pointer; }
-select:focus, input:focus, textarea:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+input[type="text"], input[type="number"] { padding: 0 10px; }
+input::placeholder { color: var(--label-3); }
+
+select {
+  -webkit-appearance: none; appearance: none;
+  padding: 0 30px 0 11px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16' fill='none' stroke='%238E8E93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l3-3 3 3M3 10l3 3 3-3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 9px 12px;
 }
 
-/* 슬라이더 */
-input[type="range"] {
-  -webkit-appearance: none; appearance: none;
-  width: 92px; height: 18px; background: none; cursor: pointer;
+input[type="number"] { -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ring);
 }
+
+/* 슬라이더 — 채워지는 트랙 + 흰 노브 */
+input[type="range"] {
+  --p: 50%;
+  -webkit-appearance: none; appearance: none;
+  width: 112px; height: 22px;
+  background: none;
+  cursor: pointer;
+  margin: 0;
+}
+input[type="range"]:focus-visible { box-shadow: none; }
 input[type="range"]::-webkit-slider-runnable-track {
-  height: 2px; background: var(--line-2);
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent) 0 var(--p), var(--fill-3) var(--p) 100%);
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 12px; height: 12px; margin-top: -5px;
-  background: var(--accent);
-  border-radius: 0;
-  transition: transform .14s var(--ease);
+  width: 20px; height: 20px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.14), 0 3px 8px rgba(0,0,0,.16);
+  transition: transform .2s var(--spring);
 }
-input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.25); }
-input[type="range"]::-moz-range-track { height: 2px; background: var(--line-2); }
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
+input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--ring), 0 1px 2px rgba(0,0,0,.14); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 999px; background: var(--fill-3); }
+input[type="range"]::-moz-range-progress { height: 4px; border-radius: 999px; background: var(--accent); }
 input[type="range"]::-moz-range-thumb {
-  width: 12px; height: 12px; border: none; border-radius: 0; background: var(--accent);
+  width: 20px; height: 20px; border: none; border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.14), 0 3px 8px rgba(0,0,0,.16);
 }
-.val { font-family: var(--f-mono); font-size: 11.5px; color: var(--accent); min-width: 42px; font-variant-numeric: tabular-nums; }
 
-/* 체크박스 */
-.check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12.5px; color: var(--dim); user-select: none; }
-.check:hover { color: var(--text); }
-.check input { display: none; }
-.check .box {
-  width: 15px; height: 15px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r);
-  display: grid; place-items: center;
-  transition: all .16s var(--ease);
+.val {
+  font-size: 12.5px;
+  color: var(--label-2);
+  min-width: 40px;
+  font-variant-numeric: tabular-nums;
 }
-.check input:checked + .box { background: var(--accent); border-color: var(--accent); }
-.check .box::after {
-  content: ''; width: 7px; height: 3.5px;
-  border-left: 1.8px solid var(--accent-ink);
-  border-bottom: 1.8px solid var(--accent-ink);
-  transform: rotate(-45deg) scale(0); transform-origin: center;
-  transition: transform .16s var(--ease);
-  margin-top: -1.5px;
-}
-.check input:checked + .box::after { transform: rotate(-45deg) scale(1); }
 
-/* 토글 스위치 (접두어용) */
-.switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+/* 토글 스위치 — iOS 스타일 */
+.switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
 .switch input { display: none; }
 .switch .track {
-  width: 30px; height: 16px;
-  background: var(--line-2);
+  width: 40px; height: 24px; flex: none;
+  background: var(--fill-3);
   border-radius: 999px;
   position: relative;
-  transition: background .2s var(--ease);
-  flex: none;
+  transition: background .25s var(--ease);
 }
 .switch .track::after {
   content: '';
   position: absolute; top: 2px; left: 2px;
-  width: 12px; height: 12px;
-  background: var(--panel);
+  width: 20px; height: 20px;
+  background: #FFFFFF;
   border-radius: 50%;
-  transition: transform .22s var(--ease);
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.04), 0 2px 5px rgba(0,0,0,.18);
+  transition: transform .3s var(--spring);
 }
-.switch input:checked + .track { background: var(--accent); }
-.switch input:checked + .track::after { transform: translateX(14px); }
+.switch input:checked + .track { background: var(--green); }
+.switch input:checked + .track::after { transform: translateX(16px); }
 .switch .txt {
-  font-family: var(--f-mono); font-size: 10px; font-weight: 500;
-  letter-spacing: .06em; color: var(--faint);
-  transition: color .2s var(--ease);
+  order: -1;
+  font-size: 13px;
+  color: var(--label);
   white-space: nowrap;
 }
-.switch input:checked ~ .txt { color: var(--accent); }
 
 /* ============================================================
    뷰 1 — 대량 생성기
    ============================================================ */
+
+/* 설정 바 */
+.toolbar {
+  margin: 0 28px;
+  padding: 9px 18px;
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: 0 0 0 .5px var(--sep);
+  display: flex; align-items: center; gap: 10px 28px;
+  flex: none; flex-wrap: wrap;
+}
+.ctl { display: flex; align-items: center; gap: 10px; }
+.ctl-label { font-size: 13px; color: var(--label-2); white-space: nowrap; }
+
 .scroll { flex: 1; min-height: 0; overflow-y: auto; }
 
 /* 입력 3열 */
 .inputs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  background: var(--line);
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 16px 28px 4px;
   overflow: hidden;
-  transition: max-height .34s var(--ease), opacity .24s var(--ease);
-  max-height: 340px;
+  max-height: 380px;
+  transition: max-height .45s var(--spring), opacity .25s var(--ease), padding .45s var(--spring);
 }
-.inputs.collapsed { max-height: 0; opacity: 0; border-bottom-color: transparent; }
+.inputs.collapsed { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; }
 
-.src { background: var(--panel); padding: 14px 16px 16px; display: flex; flex-direction: column; min-width: 0; }
-.src-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; min-height: 26px; }
-.src-id { display: flex; align-items: center; gap: 8px; }
-.src-dot { width: 7px; height: 7px; flex: none; background: var(--src-color); }
-.src-name { font-family: var(--f-mono); font-size: 11px; font-weight: 600; letter-spacing: .12em; color: var(--src-color); }
-.src-count { font-family: var(--f-mono); font-size: 10px; color: var(--faint); }
+.src {
+  background: var(--card);
+  border-radius: var(--r-lg);
+  box-shadow: 0 0 0 .5px var(--sep);
+  padding: 13px 14px 14px;
+  display: flex; flex-direction: column;
+  min-width: 0;
+}
+.src[data-src="0"] { --src-color: var(--src-a); }
+.src[data-src="1"] { --src-color: var(--src-b); }
+.src[data-src="2"] { --src-color: var(--src-c); }
 
-.src[data-src="0"] { --src-color: var(--accent); }
-.src[data-src="1"] { --src-color: #4EA8DE; }
-.src[data-src="2"] { --src-color: #35D07F; }
+.src-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 10px; min-height: 26px;
+}
+.src-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.src-dot { width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--src-color); }
+.src-name { font-size: 15px; font-weight: 600; letter-spacing: -.012em; white-space: nowrap; }
+.src-count {
+  font-size: 11.5px; font-weight: 500;
+  color: var(--label-2);
+  background: var(--fill);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.src-count::after { content: ' / 100'; color: var(--label-3); }
 
 textarea {
   flex: 1;
-  min-height: 168px;
+  min-height: 176px;
   resize: none;
-  font-family: var(--f-mono); font-size: 12.5px; line-height: 1.75;
-  padding: 11px 12px;
-  background: var(--bg);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  transition: border-color .16s var(--ease), box-shadow .16s var(--ease);
-}
-textarea::placeholder { color: var(--faint); }
-
-/* 결과 헤더 */
-.res-bar {
-  padding: 11px 22px;
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel-2);
-  position: sticky; top: 0; z-index: 10;
-  flex-wrap: wrap;
-}
-.res-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.total { font-family: var(--f-mono); font-size: 12px; color: var(--dim); }
-.total b { color: var(--accent); font-weight: 600; }
-
-.filters { display: flex; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
-.filter {
-  padding: 5px 12px;
-  background: var(--panel);
+  font-family: var(--f-mono); font-size: 13px; line-height: 1.7;
+  padding: 10px 12px;
+  background: var(--fill);
+  color: var(--label);
   border: none;
-  font-family: var(--f-mono); font-size: 11px; font-weight: 500; letter-spacing: .08em;
-  color: var(--faint); cursor: pointer;
-  transition: all .15s var(--ease);
+  border-radius: 10px;
+  transition: box-shadow .15s var(--ease);
 }
-.filter:hover { color: var(--text); background: var(--raised); }
-.filter.active { background: var(--accent); color: var(--accent-ink); }
+textarea::placeholder { color: var(--label-3); font-family: var(--f-sans); }
 
-/* 바코드 배치 — 소스별 세로 스택. A·B·C 열이 나란히 선다 */
-/* 열 폭이 곧 카드 크기다. 슬라이더를 움직이면 카드가 바로 커지고,
+/* 결과 바 — 스크롤하면 카드가 블러 너머로 지나간다 */
+.res-bar {
+  position: sticky; top: 0; z-index: 10;
+  margin-top: 12px;
+  padding: 11px 28px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px 16px;
+  flex-wrap: wrap;
+  background: var(--bg-blur);
+  -webkit-backdrop-filter: saturate(180%) blur(28px);
+  backdrop-filter: saturate(180%) blur(28px);
+  box-shadow: 0 1px 0 var(--sep);
+}
+.res-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.total { font-size: 13px; color: var(--label-2); }
+.total b { color: var(--label); font-weight: 600; font-variant-numeric: tabular-nums; }
+.res-hint {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 12.5px; color: var(--label-2);
+}
+.res-hint svg { width: 16px; height: 16px; flex: none; stroke-width: 1.7; }
+
+/* 세그먼트 컨트롤 — 선택 표시가 미끄러져 이동한다 */
+.filters {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(48px, 1fr));
+  padding: 2px;
+  background: var(--fill);
+  border-radius: 9px;
+}
+.filters::before {
+  content: '';
+  position: absolute; top: 2px; bottom: 2px; left: 2px;
+  width: calc((100% - 4px) / 4);
+  background: var(--seg-thumb);
+  border-radius: 7px;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.04), 0 3px 8px rgba(0,0,0,.12), 0 3px 1px rgba(0,0,0,.04);
+  transition: transform .35s var(--spring);
+}
+.filters:has(.filter[data-f="0"].active)::before { transform: translateX(100%); }
+.filters:has(.filter[data-f="1"].active)::before { transform: translateX(200%); }
+.filters:has(.filter[data-f="2"].active)::before { transform: translateX(300%); }
+
+.filter {
+  position: relative; z-index: 1;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 26px; padding: 0 12px;
+  background: none;
+  border: none;
+  border-radius: 7px;
+  font-size: 13px; font-weight: 500;
+  color: var(--label);
+  cursor: pointer;
+}
+.filter.active { font-weight: 600; }
+.filter[data-f]:not([data-f="all"])::before {
+  content: ''; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--dot);
+}
+.filter[data-f="0"] { --dot: var(--src-a); }
+.filter[data-f="1"] { --dot: var(--src-b); }
+.filter[data-f="2"] { --dot: var(--src-c); }
+
+@supports not selector(:has(*)) {
+  .filters::before { display: none; }
+  .filter.active { background: var(--seg-thumb); box-shadow: 0 3px 8px rgba(0,0,0,.12); }
+}
+
+/* 바코드 배치 — 소스별 세로 스택. A·B·C 열이 나란히 선다.
+   열 폭이 곧 카드 크기다. 슬라이더를 움직이면 카드가 바로 커지고,
    폭이 모자라면 열 수가 알아서 줄어든다. */
 .grid {
-  padding: 20px 22px 60px;
+  padding: 22px 28px 64px;
   display: grid;
   grid-template-columns: repeat(auto-fit, min(var(--card-w), 100%));
-  gap: 28px;
+  gap: 32px;
   align-items: start;
   justify-content: center;
 }
 /* 필터로 한 소스만 볼 때는 가운데 한 줄로 */
-.grid.solo {
-  grid-template-columns: min(var(--card-w), 100%);
-}
+.grid.solo { grid-template-columns: min(var(--card-w), 100%); }
 /* 빈 상태는 격자를 쓰지 않는다 */
 .grid.blank { display: block; }
+
 .grid-group { min-width: 0; }
 .grid-group.hidden { display: none; }
-.group-head {
-  display: flex; align-items: center; gap: 10px;
-  margin-bottom: 13px;
-}
-.group-head .bar { width: 3px; height: 13px; background: var(--src-color); flex: none; }
-.group-head .name { font-family: var(--f-mono); font-size: 11px; font-weight: 600; letter-spacing: .12em; color: var(--src-color); }
-.group-head .rule { flex: 1; height: 1px; background: var(--line); }
-.group-head .n { font-family: var(--f-mono); font-size: 10.5px; color: var(--faint); }
-.grid-group[data-src="0"] { --src-color: var(--accent); }
-.grid-group[data-src="1"] { --src-color: #4EA8DE; }
-.grid-group[data-src="2"] { --src-color: #35D07F; }
+.grid-group[data-src="0"] { --src-color: var(--src-a); }
+.grid-group[data-src="1"] { --src-color: var(--src-b); }
+.grid-group[data-src="2"] { --src-color: var(--src-c); }
 
-.cards {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
+.group-head { display: flex; align-items: center; gap: 8px; margin: 0 4px 12px; }
+.group-head .bar { width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--src-color); }
+.group-head .name { font-size: 15px; font-weight: 600; letter-spacing: -.012em; }
+.group-head .rule { flex: 1; }
+.group-head .n {
+  font-size: 11.5px; font-weight: 500;
+  color: var(--label-2);
+  background: var(--fill);
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
 }
 
+.cards { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+/* 바코드 카드 — 테마와 무관하게 늘 흰 종이 */
 .bc {
   width: 100%;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
+  background: #FFFFFF;
+  border-radius: 14px;
   padding: 12px 12px 0;
   display: flex; flex-direction: column;
   position: relative;
   overflow: hidden;
-  box-shadow: var(--shadow);
-  transition: transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s var(--ease);
-  animation: cardIn .3s var(--ease) both;
+  box-shadow: var(--shadow-card);
+  animation: cardIn .5s var(--spring) both;
 }
-@keyframes cardIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.bc:hover { transform: translateY(-2px); border-color: var(--accent-line); box-shadow: 0 10px 24px -14px rgba(0,0,0,.55); }
+@keyframes cardIn { from { opacity: 0; transform: translateY(6px) scale(.985); } to { opacity: 1; transform: none; } }
 
 .bc-idx {
-  position: absolute; top: 8px; left: 10px;
-  font-family: var(--f-mono); font-size: 9.5px; font-weight: 600;
-  color: rgba(22,21,15,.3);
-  letter-spacing: .06em;
+  position: absolute; top: 10px; left: 13px;
+  font-size: 11px; font-weight: 600;
+  color: rgba(0,0,0,.28);
+  font-variant-numeric: tabular-nums;
 }
 /* 바코드는 실제 크기 그대로 — 늘이지 않는다.
    그래야 값 길이와 상관없이 모든 카드의 바 굵기가 같다.
    카드보다 넓을 때만 비율을 지킨 채 줄어든다. */
 .bc-svg {
   display: flex; align-items: center; justify-content: center;
-  padding: 16px 12px 12px;
+  padding: 20px 10px 14px;
   min-height: 0;
   overflow: hidden;
 }
 .bc-svg svg { display: block; max-width: 100%; height: auto; }
 
 .bc-foot {
-  border-top: 1px solid rgba(22,21,15,.1);
-  margin: 0 -12px; padding: 8px 12px;
+  border-top: 1px solid rgba(0,0,0,.06);
+  margin: 0 -12px; padding: 7px 8px 7px 14px;
+  min-height: 40px;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 .bc-val {
-  font-family: var(--f-mono); font-size: 11px; font-weight: 500;
-  color: var(--paper-ink);
+  font-family: var(--f-mono); font-size: 12px;
+  color: #1D1D1F;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .bc-copy {
   flex: none;
-  padding: 4px 8px;
-  font-family: var(--f-mono); font-size: 10px; font-weight: 500;
-  background: transparent;
-  border: 1px solid rgba(22,21,15,.18);
-  border-radius: var(--r);
-  color: rgba(22,21,15,.55);
+  height: 26px; padding: 0 12px;
+  font-size: 12px; font-weight: 600;
+  background: rgba(0,113,227,.10);
+  border: none;
+  border-radius: 999px;
+  color: #0071E3;
   cursor: pointer;
   opacity: 0;
-  transition: all .16s var(--ease);
+  transition: opacity .2s var(--ease), background .15s var(--ease), color .15s var(--ease);
 }
-.bc:hover .bc-copy { opacity: 1; }
-.bc-copy:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.bc:hover .bc-copy, .bc-copy:focus-visible { opacity: 1; }
+.bc-copy:hover { background: #0071E3; color: #FFFFFF; }
+@media (hover: none) { .bc-copy { opacity: 1; } }
 
 /* 접두어가 자동으로 붙은 카드 표시 */
 .bc-pre {
   position: absolute; top: 8px; right: 10px;
-  font-family: var(--f-mono); font-size: 9px; font-weight: 600;
-  letter-spacing: .06em;
-  color: var(--accent);
-  background: rgba(255,90,31,.12);
-  border: 1px solid rgba(255,90,31,.3);
-  padding: 1px 5px; border-radius: var(--r);
+  font-size: 10px; font-weight: 600;
+  letter-spacing: .02em;
+  color: #0071E3;
+  background: rgba(0,113,227,.10);
+  padding: 2px 8px;
+  border-radius: 999px;
 }
 
 /* 스캔 검증 성공 */
 .bc.scanned {
-  border-color: var(--ok);
-  box-shadow: 0 0 0 2px var(--ok), 0 10px 30px -12px var(--ok);
-  animation: scanPulse .7s var(--ease);
+  box-shadow: 0 0 0 3px var(--green), 0 14px 36px -10px rgba(52,199,89,.55);
+  animation: scanPulse .6s var(--spring);
 }
 @keyframes scanPulse {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.05); }
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.04); }
   100% { transform: scale(1); }
 }
 .bc.scanned::before {
-  content: '확인';
-  position: absolute; top: 0; right: 0;
-  background: var(--ok); color: #05130C;
-  font-family: var(--f-mono); font-size: 9px; font-weight: 600;
-  letter-spacing: .1em;
-  padding: 3px 7px;
+  content: '확인됨';
+  position: absolute; top: 8px; right: 10px;
   z-index: 2;
+  background: #34C759; color: #FFFFFF;
+  font-size: 10.5px; font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(52,199,89,.4);
 }
 
 /* 오류 카드 */
-.bc.err { background: var(--panel-2); border-color: var(--bad); }
+.bc.err { background: var(--card); box-shadow: 0 0 0 1.5px var(--red); }
 .bc-err {
-  padding: 22px 12px 20px;
+  padding: 24px 12px 22px;
   text-align: center;
-  font-family: var(--f-mono); font-size: 11px; line-height: 1.6;
-  color: var(--bad);
+  font-size: 13px; font-weight: 600; line-height: 1.5;
+  color: var(--red-ink);
 }
-.bc-err span { display: block; color: var(--dim); font-size: 10px; margin-top: 5px; word-break: break-all; }
+.bc-err span {
+  display: block;
+  font-family: var(--f-mono); font-weight: 400;
+  color: var(--label-2); font-size: 12px;
+  margin-top: 4px; word-break: break-all;
+}
 
 /* 빈 상태 */
-.empty {
-  padding: 90px 20px;
-  text-align: center;
-}
+.empty { padding: 96px 20px; text-align: center; }
 .empty-mark {
-  width: 46px; height: 46px; margin: 0 auto 18px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r);
+  width: 64px; height: 64px; margin: 0 auto 18px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
   display: grid; place-items: center;
-  color: var(--faint);
+  color: var(--label-3);
 }
-.empty-mark svg { width: 22px; height: 22px; stroke-width: 1.4; }
-.empty h3 { margin: 0 0 7px; font-size: 14px; font-weight: 500; color: var(--dim); }
-.empty p { margin: 0; font-family: var(--f-mono); font-size: 11.5px; color: var(--faint); line-height: 1.7; }
+.empty-mark svg { width: 28px; height: 28px; stroke-width: 1.6; }
+.empty h3 { margin: 0 0 6px; font-size: 17px; font-weight: 600; letter-spacing: -.015em; }
+.empty p { margin: 0; font-size: 13px; color: var(--label-2); line-height: 1.6; }
 
 /* ============================================================
    뷰 2 — 프린트 생성기
@@ -611,74 +740,81 @@ textarea::placeholder { color: var(--faint); }
 }
 
 .print-form {
-  border-right: 1px solid var(--line);
-  background: var(--panel);
   overflow-y: auto;
-  padding: 20px;
+  overflow-x: hidden;
+  padding: 2px 16px 28px 28px;
 }
 
-.fset { margin-bottom: 26px; }
-.fset-head {
-  display: flex; align-items: center; gap: 9px;
-  margin-bottom: 13px;
+/* 그룹 리스트 (iOS 설정 스타일) */
+.group { margin-bottom: 24px; }
+.group-title {
+  margin: 0 0 7px 14px;
+  font-size: 13px; font-weight: 600;
+  color: var(--label-2);
 }
-.fset-head .tag { flex: none; }
-.fset-head .rule { flex: 1; height: 1px; background: var(--line); }
-
-.field { margin-bottom: 13px; }
-.field label,
-.field .field-label {
-  display: flex; align-items: center; justify-content: space-between;
-  font-size: 11.5px; font-weight: 500; color: var(--dim);
-  margin-bottom: 6px;
-  gap: 10px;
-}
-/* 필드 머리에 들어가는 토글은 라벨 텍스트를 따라간다 */
-.field-label .switch { margin-bottom: 0; }
-.field-note.on { color: var(--accent); }
-.field label .opt { font-family: var(--f-mono); font-size: 9.5px; color: var(--faint); letter-spacing: .06em; }
-.field input[type="text"], .field input[type="number"], .field select { width: 100%; }
-.field-note { font-family: var(--f-mono); font-size: 10px; color: var(--faint); margin-top: 5px; line-height: 1.5; }
-
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.row2 .field { margin-bottom: 0; }
-
-/* 미리보기 무대 */
-.print-stage {
-  background: var(--bg);
-  overflow: auto;
-  display: flex; flex-direction: column;
-  min-width: 0;
-}
-.stage-bar {
-  padding: 11px 22px;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel-2);
-  display: flex; align-items: center; justify-content: space-between; gap: 14px;
-  flex: none;
-}
-/* 키오스크(자동 인쇄) 모드 표시 */
-.kiosk-badge {
-  display: inline-flex; align-items: center; gap: 5px;
-  margin-left: 10px;
-  padding: 2px 7px;
-  background: var(--accent);
-  color: var(--accent-ink);
+.list {
+  background: var(--card);
   border-radius: var(--r);
-  font-family: var(--f-mono);
-  font-size: 9.5px; font-weight: 600;
-  letter-spacing: .08em;
-  vertical-align: 1px;
+  box-shadow: 0 0 0 .5px var(--sep);
 }
-.kiosk-badge::before {
-  content: ''; width: 5px; height: 5px; border-radius: 50%;
-  background: currentColor;
-  animation: kioskPulse 1.6s ease-in-out infinite;
+.row {
+  position: relative;
+  display: flex; align-items: center; gap: 12px;
+  min-height: 46px;
+  padding: 7px 10px 7px 14px;
 }
-@keyframes kioskPulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.row + .row::before {
+  content: '';
+  position: absolute; top: 0; left: 14px; right: 0;
+  height: 1px;
+  background: var(--sep);
+}
+.row-label { flex: 1; min-width: 0; font-size: 14px; color: var(--label); }
+.row-text { flex-wrap: wrap; row-gap: 5px; }
+.row-text .row-label { flex: 0 0 52px; }
+.row-text input[type="text"] { flex: 1 1 0; min-width: 0; }
+.row select { flex: none; max-width: 64%; }
+.row .switch { flex: none; }
 
-.stage-info { font-family: var(--f-mono); font-size: 11px; color: var(--dim); }
-.stage-info b { color: var(--accent); font-weight: 600; }
+.num { display: inline-flex; align-items: center; gap: 7px; flex: none; }
+.num input { width: 74px; text-align: right; }
+.num .unit { font-size: 13px; color: var(--label-2); min-width: 20px; }
+
+.row-stack { flex-wrap: wrap; row-gap: 4px; padding-bottom: 10px; }
+.row-stack input[type="range"] { flex: 1 0 100%; width: 100%; }
+.row-value { font-size: 13px; color: var(--label-2); font-variant-numeric: tabular-nums; }
+
+/* 접두어가 붙은 실제 값 */
+.row-note {
+  flex: 1 0 100%;
+  padding-left: 64px;
+  margin-top: -1px;
+  font-family: var(--f-mono); font-size: 12px;
+  color: var(--label-2);
+  word-break: break-all;
+}
+.row-note.on { color: var(--accent); }
+.row-note:empty { display: none; }
+
+.group-foot {
+  margin: 7px 14px 0;
+  font-size: 12px; line-height: 1.55;
+  color: var(--label-2);
+}
+
+/* 미리보기 캔버스 */
+.print-stage {
+  margin: 0 28px 24px 8px;
+  border-radius: 18px;
+  background-color: var(--stage);
+  background-image: radial-gradient(var(--stage-dot) 1px, transparent 1.3px);
+  background-size: 18px 18px;
+  background-position: 9px 9px;
+  box-shadow: inset 0 0 0 .5px var(--sep);
+  display: flex; flex-direction: column;
+  min-width: 0; min-height: 0;
+  overflow: hidden;
+}
 
 .stage-area {
   flex: 1;
@@ -686,14 +822,51 @@ textarea::placeholder { color: var(--faint); }
   padding: 40px 24px;
   min-height: 0;
   overflow: auto;
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 22px 22px;
-  background-position: -1px -1px;
 }
 .stage-wrap { position: relative; }
-.stage-shadow { box-shadow: 0 20px 50px -20px rgba(0,0,0,.6); }
+.stage-shadow {
+  border-radius: 1.2mm;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.06), 0 2px 4px rgba(0,0,0,.06), 0 24px 56px -18px rgba(0,0,0,.38);
+}
+
+/* 떠 있는 정보 HUD */
+.stage-bar {
+  flex: none;
+  align-self: center;
+  max-width: calc(100% - 32px);
+  margin: 0 16px 16px;
+  padding: 7px 16px;
+  display: flex; align-items: center; justify-content: center; gap: 6px 12px;
+  flex-wrap: wrap;
+  border-radius: 999px;
+  background: var(--material);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: var(--shadow-pop);
+  font-size: 12px;
+  color: var(--label-2);
+  text-align: center;
+}
+.stage-info b { color: var(--label); font-weight: 600; font-variant-numeric: tabular-nums; }
+.stage-hint { padding-left: 12px; border-left: 1px solid var(--sep); }
+
+/* 키오스크(자동 인쇄) 모드 표시 */
+.kiosk-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-left: 8px;
+  padding: 2px 9px;
+  background: var(--orange-tint);
+  color: var(--warn);
+  border-radius: 999px;
+  font-size: 11.5px; font-weight: 600;
+  vertical-align: 1px;
+}
+.kiosk-badge::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor;
+  animation: kioskPulse 1.6s ease-in-out infinite;
+}
+@keyframes kioskPulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 
 /* 라벨 자체 — 화면·인쇄 공용 */
 .label {
@@ -722,9 +895,8 @@ textarea::placeholder { color: var(--faint); }
   min-width: 0;
 }
 .tr .tr-key {
-  font-family: var(--f-mono);
-  font-weight: 600; letter-spacing: .03em;
-  color: #666; flex: none;
+  font-weight: 600; letter-spacing: .01em;
+  color: #6E6E73; flex: none;
 }
 .tr .tr-val {
   font-weight: 700; color: #000;
@@ -752,10 +924,9 @@ textarea::placeholder { color: var(--faint); }
 .li-head { display: flex; align-items: baseline; justify-content: center; gap: 1.4mm; min-width: 0; }
 .li-qr .li-txt { display: flex; flex-direction: column; justify-content: center; min-width: 0; overflow: hidden; }
 .li-key {
-  font-family: var(--f-mono);
   font-weight: 600;
-  letter-spacing: .03em;
-  color: #666;
+  letter-spacing: .01em;
+  color: #6E6E73;
   flex: none;
   line-height: 1.2;
 }
@@ -766,8 +937,7 @@ textarea::placeholder { color: var(--faint); }
   word-break: break-all;
 }
 .li-err {
-  font-family: var(--f-mono);
-  color: #C0341F;
+  color: #D70015;
   text-align: center;
   width: 100%;
   line-height: 1.3;
@@ -775,40 +945,57 @@ textarea::placeholder { color: var(--faint); }
 .label-empty {
   display: grid; place-items: center;
   height: 100%;
-  font-family: var(--f-mono); font-size: 3mm; color: #999;
+  font-size: 3mm; color: #A1A1A6;
   text-align: center; line-height: 1.6;
 }
 
 /* ============================================================
-   토스트
+   토스트 — 상단 가운데에서 내려오는 캡슐
    ============================================================ */
 .toasts {
-  position: fixed; bottom: 22px; right: 22px;
+  position: fixed; top: 16px; left: 50%;
+  transform: translateX(-50%);
   z-index: 500;
-  display: flex; flex-direction: column-reverse; gap: 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
   pointer-events: none;
+  width: max-content; max-width: 92vw;
 }
 .toast {
   display: flex; align-items: center; gap: 10px;
-  padding: 11px 16px;
-  background: var(--raised);
-  border: 1px solid var(--line-2);
-  border-left: 2px solid var(--accent);
-  border-radius: var(--r);
-  font-family: var(--f-mono); font-size: 11.5px;
-  color: var(--text);
-  box-shadow: 0 14px 34px -14px rgba(0,0,0,.7);
-  animation: toastIn .26s var(--ease) both;
-  max-width: 380px;
+  padding: 8px 18px 8px 9px;
+  background: var(--material);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+  border-radius: 999px;
+  box-shadow: var(--shadow-pop);
+  font-size: 13px; font-weight: 500;
+  color: var(--label);
+  max-width: 460px;
+  animation: toastIn .5s var(--spring) both;
 }
-.toast.out { animation: toastOut .24s var(--ease) forwards; }
-.toast.ok  { border-left-color: var(--ok); }
-.toast.bad { border-left-color: var(--bad); }
-.toast .dot { width: 6px; height: 6px; flex: none; background: var(--accent); }
-.toast.ok .dot  { background: var(--ok); }
-.toast.bad .dot { background: var(--bad); }
-@keyframes toastIn  { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
-@keyframes toastOut { to { opacity: 0; transform: translateX(20px); } }
+.toast.out { animation: toastOut .25s var(--ease) forwards; }
+.toast .dot {
+  position: relative;
+  width: 22px; height: 22px; flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #FFFFFF;
+  display: grid; place-items: center;
+  font-size: 13px; font-weight: 700; line-height: 1;
+}
+.toast .dot::after { content: 'i'; font-family: Georgia, serif; font-style: italic; }
+.toast.ok .dot  { background: var(--green); }
+.toast.ok .dot::after {
+  content: '';
+  width: 9px; height: 5px;
+  border-left: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+  transform: translateY(-1px) rotate(-45deg);
+}
+.toast.bad .dot { background: var(--red); }
+.toast.bad .dot::after { content: '!'; font-family: var(--f-sans); font-style: normal; }
+@keyframes toastIn  { from { opacity: 0; transform: translateY(-16px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-10px) scale(.95); } }
 
 /* ============================================================
    인쇄
@@ -817,7 +1004,6 @@ textarea::placeholder { color: var(--faint); }
 
 @media print {
   html, body { height: auto; overflow: visible; background: #fff; }
-  body::after { display: none; }
   .app, .toasts { display: none !important; }
   #print-root { display: block !important; }
   .print-page {
@@ -826,26 +1012,43 @@ textarea::placeholder { color: var(--faint); }
     overflow: hidden;
   }
   .print-page:last-child { page-break-after: auto; break-after: auto; }
-  .label { box-shadow: none !important; }
+  .label { box-shadow: none !important; border-radius: 0 !important; }
 }
 
 /* ============================================================
    반응형
    ============================================================ */
 @media (max-width: 1180px) {
-  .print-layout { grid-template-columns: 330px 1fr; }
-  .grid { gap: 22px; }
+  .print-layout { grid-template-columns: 340px 1fr; }
+  .grid { gap: 24px; }
 }
 @media (max-width: 980px) {
-  :root { --rail-w: 64px; }
-  .rail-title, .rail-sub, .nav-label, .rail-ver { display: none; }
-  .rail-head { justify-content: center; padding: 18px 8px; }
-  .rail-nav { padding: 12px 8px; }
-  .nav-item { justify-content: center; padding: 12px 8px; }
-  .rail-foot { justify-content: center; }
-  .inputs { grid-template-columns: 1fr; max-height: 900px; }
-  .print-layout { grid-template-columns: 1fr; }
-  .print-form { border-right: none; border-bottom: 1px solid var(--line); }
+  :root { --side-w: 68px; }
+  .side { padding: 18px 10px 14px; }
+  .side-head { justify-content: center; padding: 2px 0 20px; }
+  .side-head > div:last-child, .nav-label, .side-ver { display: none; }
+  .nav-item { justify-content: center; padding: 8px; }
+  .side-foot { justify-content: center; padding: 0; }
+  .inputs { grid-template-columns: 1fr; max-height: 1000px; }
+  .print-layout { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .print-form { padding: 2px 20px 16px; }
+  .print-stage { margin: 0 20px 20px; }
+}
+@media (max-width: 760px) {
+  .topbar { flex-direction: column; align-items: flex-start; padding: 20px 18px 14px; }
+  .topbar-actions { justify-content: flex-start; }
+  .toolbar { margin: 0 18px; }
+  .inputs { padding-left: 18px; padding-right: 18px; }
+  .res-bar { padding-left: 18px; padding-right: 18px; }
+  .grid { padding-left: 18px; padding-right: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
 </style>
 </head>
@@ -854,30 +1057,40 @@ textarea::placeholder { color: var(--faint); }
 
 <div class="app">
 
-  <!-- ===== 좌측 카테고리 레일 ===== -->
-  <aside class="rail">
-    <div class="rail-head">
-      <div class="mark">B</div>
+  <!-- ===== 사이드바 ===== -->
+  <aside class="side">
+    <div class="side-head">
+      <div class="app-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+          <path d="M4 5.5v13" stroke-width="2"/><path d="M7.5 5.5v13" stroke-width="1.2"/>
+          <path d="M10.5 5.5v13" stroke-width="2.2"/><path d="M14 5.5v13" stroke-width="1.2"/>
+          <path d="M16.8 5.5v13" stroke-width="1.2"/><path d="M20 5.5v13" stroke-width="2"/>
+        </svg>
+      </div>
       <div>
-        <div class="rail-title">Bennett</div>
-        <div class="rail-sub">BARCODE 3.0</div>
+        <div class="side-title">Bennett</div>
+        <div class="side-sub">바코드 3.0</div>
       </div>
     </div>
 
-    <nav class="rail-nav">
-      <button class="nav-item active" data-view="gen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 5v14M6.5 5v14M10 5v14M13.5 5v10M17 5v14M20.5 5v14" stroke-linecap="round"/></svg>
-        <span class="nav-label">대량 바코드 생성기<span class="nav-note">BULK / A·B·C</span></span>
+    <nav class="side-nav">
+      <button class="nav-item active" data-view="gen" title="대량 바코드 생성기">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6v12M7.5 6v12M11 6v12M14.5 6v8M18 6v12M20.5 6v12"/></svg>
+        </span>
+        <span class="nav-label">대량 바코드 생성기<span class="nav-note">소스 A · B · C</span></span>
       </button>
 
-      <button class="nav-item" data-view="print">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-5a2 2 0 012-2h14a2 2 0 012 2v5a1 1 0 01-1 1h-2" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
-        <span class="nav-label">바코드 프린트 생성기<span class="nav-note">Print</span></span>
+      <button class="nav-item" data-view="print" title="바코드 프린트 생성기">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V4h10v4M7 17H5a2 2 0 01-2-2v-4a3 3 0 013-3h12a3 3 0 013 3v4a2 2 0 01-2 2h-2"/><rect x="7" y="13" width="10" height="7" rx="1.2"/></svg>
+        </span>
+        <span class="nav-label">바코드 프린트 생성기<span class="nav-note">라벨 인쇄</span></span>
       </button>
     </nav>
 
-    <div class="rail-foot">
-      <span class="rail-ver">v3.0</span>
+    <div class="side-foot">
+      <span class="side-ver">버전 3.0</span>
       <button class="theme-btn" id="theme-btn" title="테마 전환" aria-label="테마 전환">
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke-linejoin="round"/></svg>
@@ -892,9 +1105,14 @@ textarea::placeholder { color: var(--faint); }
     <section class="view active" id="view-gen">
 
       <div class="topbar">
-        <div>
-          <h1>대량 바코드 생성기</h1>
-          <div class="sub">3 SOURCES · MAX 100 EACH</div>
+        <div class="pane-head">
+          <span class="pane-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6v12M7.5 6v12M11 6v12M14.5 6v8M18 6v12M20.5 6v12"/></svg>
+          </span>
+          <div>
+            <h1>대량 바코드 생성기</h1>
+            <div class="sub">한 줄에 하나씩, 소스마다 최대 100개까지 입력할 수 있습니다</div>
+          </div>
         </div>
         <div class="topbar-actions">
           <button class="btn btn-sm" id="collapse-btn" title="입력창 접기/펼치기">
@@ -906,11 +1124,11 @@ textarea::placeholder { color: var(--faint); }
             <span>초기화</span>
           </button>
           <button class="btn" id="copyall-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 013 13.5v-9A1.5 1.5 0 014.5 3h9A1.5 1.5 0 0115 4.5V5" stroke-linecap="round"/></svg>
             <span>전체 내보내기</span>
           </button>
           <button class="btn btn-primary" id="gen-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 5v14M7 5v14M11 5v14M15 5v10M19 5v14" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6v12M8 6v12M12 6v12M16 6v8M20 6v12" stroke-linecap="round"/></svg>
             <span>생성하기</span>
           </button>
         </div>
@@ -918,7 +1136,7 @@ textarea::placeholder { color: var(--faint); }
 
       <div class="toolbar">
         <div class="ctl">
-          <span class="tag">포맷</span>
+          <label class="ctl-label" for="fmt">포맷</label>
           <select id="fmt">
             <option value="CODE128" selected>CODE128 (표준)</option>
             <option value="CODE39">CODE39</option>
@@ -929,24 +1147,24 @@ textarea::placeholder { color: var(--faint); }
           </select>
         </div>
         <div class="ctl">
-          <span class="tag">바 두께</span>
+          <label class="ctl-label" for="bw">바 두께</label>
           <input type="range" id="bw" min="1" max="6" step=".1" value="1.6">
           <span class="val" id="bw-v">1.6</span>
         </div>
         <div class="ctl">
-          <span class="tag">높이</span>
+          <label class="ctl-label" for="bh">높이</label>
           <input type="range" id="bh" min="30" max="240" value="100">
           <span class="val" id="bh-v">100px</span>
         </div>
         <div class="ctl">
-          <span class="tag">카드 크기</span>
+          <label class="ctl-label" for="cs">카드 크기</label>
           <input type="range" id="cs" min="220" max="700" step="10" value="380">
           <span class="val" id="cs-v">380</span>
         </div>
-        <label class="check">
+        <label class="switch">
           <input type="checkbox" id="showval" checked>
-          <span class="box"></span>
-          <span>값 텍스트</span>
+          <span class="track"></span>
+          <span class="txt">값 텍스트</span>
         </label>
       </div>
 
@@ -978,7 +1196,6 @@ textarea::placeholder { color: var(--faint); }
                 <span class="src-name">소스 B</span>
                 <span class="src-count" id="cnt-1">0</span>
               </div>
-              <span class="tag">최대 100</span>
             </div>
             <textarea id="in-1" spellcheck="false" placeholder="한 줄에 하나씩 입력하세요"></textarea>
           </div>
@@ -991,7 +1208,6 @@ textarea::placeholder { color: var(--faint); }
                 <span class="src-name">소스 C</span>
                 <span class="src-count" id="cnt-2">0</span>
               </div>
-              <span class="tag">최대 100</span>
             </div>
             <textarea id="in-2" spellcheck="false" placeholder="한 줄에 하나씩 입력하세요"></textarea>
           </div>
@@ -1007,10 +1223,13 @@ textarea::placeholder { color: var(--faint); }
               <button class="filter" data-f="2">C</button>
             </div>
           </div>
-          <span class="tag">스캐너로 바코드를 읽으면 해당 카드가 녹색으로 표시됩니다</span>
+          <span class="res-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5.5A2.5 2.5 0 015.5 3H8M16 3h2.5A2.5 2.5 0 0121 5.5V8M21 16v2.5a2.5 2.5 0 01-2.5 2.5H16M8 21H5.5A2.5 2.5 0 013 18.5V16M8 8v8M11.5 8v8M15 8v8"/></svg>
+            스캐너로 바코드를 읽으면 해당 카드가 녹색으로 표시됩니다
+          </span>
         </div>
 
-        <div class="grid" id="grid">
+        <div class="grid blank" id="grid">
           <div class="empty">
             <div class="empty-mark">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 5v14M6.5 5v14M10 5v14M13.5 5v10M17 5v14M20.5 5v14" stroke-linecap="round"/></svg>
@@ -1027,9 +1246,14 @@ textarea::placeholder { color: var(--faint); }
     <section class="view" id="view-print">
 
       <div class="topbar">
-        <div>
-          <h1>바코드 프린트 생성기 <span style="color:var(--faint);font-weight:400;font-size:14px;">Print</span></h1>
-          <div class="sub" id="print-sub">LABEL PRINT · 원하는 항목만 입력</div>
+        <div class="pane-head">
+          <span class="pane-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V4h10v4M7 17H5a2 2 0 01-2-2v-4a3 3 0 013-3h12a3 3 0 013 3v4a2 2 0 01-2 2h-2"/><rect x="7" y="13" width="10" height="7" rx="1.2"/></svg>
+          </span>
+          <div>
+            <h1>바코드 프린트 생성기</h1>
+            <div class="sub" id="print-sub">원하는 항목만 입력하면 라벨이 바로 만들어집니다</div>
+          </div>
         </div>
         <div class="topbar-actions">
           <button class="btn" id="p-clear">
@@ -1037,7 +1261,7 @@ textarea::placeholder { color: var(--faint); }
             <span>비우기</span>
           </button>
           <button class="btn btn-primary" id="p-print">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-5a2 2 0 012-2h14a2 2 0 012 2v5a1 1 0 01-1 1h-2" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 8V4h10v4M7 17H5a2 2 0 01-2-2v-4a3 3 0 013-3h12a3 3 0 013 3v4a2 2 0 01-2 2h-2" stroke-linecap="round" stroke-linejoin="round"/><rect x="7" y="13" width="10" height="7" rx="1.2"/></svg>
             <span>출력</span>
           </button>
         </div>
@@ -1048,116 +1272,117 @@ textarea::placeholder { color: var(--faint); }
         <!-- 입력 폼 -->
         <div class="print-form">
 
-          <div class="fset">
-            <div class="fset-head"><span class="tag">라벨 내용</span><span class="rule"></span></div>
-
-            <div class="field">
-              <div class="field-label">
-                <span>바코드 <span class="opt">선택</span></span>
+          <section class="group">
+            <h2 class="group-title">라벨 내용</h2>
+            <div class="list">
+              <div class="row row-text">
+                <label class="row-label" for="p-code">바코드</label>
+                <input type="text" id="p-code" placeholder="17-441" spellcheck="false">
+                <div class="row-note" id="p-code-preview"></div>
+              </div>
+              <div class="row">
+                <span class="row-label">179-RCRT1- 자동 붙이기</span>
                 <label class="switch" title="입력값 앞에 179-RCRT1- 을 자동으로 붙입니다">
                   <input type="checkbox" id="p-prefix-toggle" checked>
                   <span class="track"></span>
-                  <span class="txt">179-RCRT1- 자동</span>
                 </label>
               </div>
-              <input type="text" id="p-code" placeholder="17-441" spellcheck="false">
-              <div class="field-note" id="p-code-preview"></div>
-            </div>
-            <div class="field">
-              <label>대상 <span class="opt">선택 · 코드</span></label>
-              <input type="text" id="p-target" placeholder="예: 홍길동 / A제품">
-            </div>
-            <div class="field">
-              <label>비고란 <span class="opt">선택 · 글자만</span></label>
-              <input type="text" id="p-note" placeholder="예: A동 3층 R-12">
-              <div class="field-note">비고란은 코드로 만들지 않고 글자만 찍습니다. 비워둔 항목은 라벨에서 빠집니다.</div>
-            </div>
-          </div>
-
-          <div class="fset">
-            <div class="fset-head"><span class="tag">프린터 설정</span><span class="rule"></span></div>
-
-            <div class="field">
-              <label>용지 규격</label>
-              <select id="p-preset">
-                <option value="40x30">라벨 40 × 30 mm</option>
-                <option value="50x30" selected>라벨 50 × 30 mm</option>
-                <option value="60x40">라벨 60 × 40 mm</option>
-                <option value="70x50">라벨 70 × 50 mm</option>
-                <option value="100x50">라벨 100 × 50 mm</option>
-                <option value="100x150">배송 라벨 100 × 150 mm</option>
-                <option value="210x297">A4 210 × 297 mm</option>
-                <option value="custom">직접 입력</option>
-              </select>
-            </div>
-
-            <div class="row2" style="margin-bottom:13px;">
-              <div class="field">
-                <label>가로 <span class="opt">MM</span></label>
-                <input type="number" id="p-w" min="10" max="400" step="1" value="50">
+              <div class="row row-text">
+                <label class="row-label" for="p-target">대상</label>
+                <input type="text" id="p-target" placeholder="예: 홍길동 / A제품">
               </div>
-              <div class="field">
-                <label>세로 <span class="opt">MM</span></label>
-                <input type="number" id="p-h" min="10" max="400" step="1" value="30">
+              <div class="row row-text">
+                <label class="row-label" for="p-note">비고</label>
+                <input type="text" id="p-note" placeholder="예: A동 3층 R-12">
               </div>
             </div>
+            <p class="group-foot">모든 항목은 선택 사항입니다. 바코드와 대상은 코드로, 비고는 글자로만 찍힙니다. 비워둔 항목은 라벨에서 빠집니다.</p>
+          </section>
 
-            <div class="row2" style="margin-bottom:13px;">
-              <div class="field">
-                <label>여백 <span class="opt">MM</span></label>
-                <input type="number" id="p-pad" min="0" max="30" step="0.5" value="2.5">
+          <section class="group">
+            <h2 class="group-title">용지</h2>
+            <div class="list">
+              <div class="row">
+                <label class="row-label" for="p-preset">용지 규격</label>
+                <select id="p-preset">
+                  <option value="40x30">라벨 40 × 30 mm</option>
+                  <option value="50x30" selected>라벨 50 × 30 mm</option>
+                  <option value="60x40">라벨 60 × 40 mm</option>
+                  <option value="70x50">라벨 70 × 50 mm</option>
+                  <option value="100x50">라벨 100 × 50 mm</option>
+                  <option value="100x150">배송 라벨 100 × 150 mm</option>
+                  <option value="210x297">A4 210 × 297 mm</option>
+                  <option value="custom">직접 입력</option>
+                </select>
               </div>
-              <div class="field">
-                <label>수량 <span class="opt">장</span></label>
-                <input type="number" id="p-qty" min="1" max="200" step="1" value="1">
+              <div class="row">
+                <label class="row-label" for="p-w">가로</label>
+                <span class="num"><input type="number" id="p-w" min="10" max="400" step="1" value="50"><span class="unit">mm</span></span>
+              </div>
+              <div class="row">
+                <label class="row-label" for="p-h">세로</label>
+                <span class="num"><input type="number" id="p-h" min="10" max="400" step="1" value="30"><span class="unit">mm</span></span>
+              </div>
+              <div class="row">
+                <label class="row-label" for="p-orient">방향</label>
+                <select id="p-orient">
+                  <option value="portrait" selected>세로 (입력한 그대로)</option>
+                  <option value="landscape">가로 (가로·세로 바꿈)</option>
+                </select>
+              </div>
+              <div class="row">
+                <label class="row-label" for="p-pad">여백</label>
+                <span class="num"><input type="number" id="p-pad" min="0" max="30" step="0.5" value="2.5"><span class="unit">mm</span></span>
+              </div>
+              <div class="row">
+                <label class="row-label" for="p-qty">수량</label>
+                <span class="num"><input type="number" id="p-qty" min="1" max="200" step="1" value="1"><span class="unit">장</span></span>
               </div>
             </div>
+          </section>
 
-            <div class="field">
-              <label>방향</label>
-              <select id="p-orient">
-                <option value="portrait" selected>세로 (입력한 그대로)</option>
-                <option value="landscape">가로 (가로·세로 바꿈)</option>
-              </select>
+          <section class="group">
+            <h2 class="group-title">코드</h2>
+            <div class="list">
+              <div class="row">
+                <label class="row-label" for="p-fmt">바코드 포맷</label>
+                <select id="p-fmt">
+                  <option value="CODE128" selected>CODE128 (표준)</option>
+                  <option value="CODE39">CODE39</option>
+                  <option value="EAN13">EAN-13</option>
+                  <option value="UPC">UPC</option>
+                  <option value="ITF">ITF-14</option>
+                  <option value="MSI">MSI</option>
+                </select>
+              </div>
+              <div class="row row-stack">
+                <label class="row-label" for="p-bh">코드 비율</label>
+                <span class="row-value" id="p-bh-v">72%</span>
+                <input type="range" id="p-bh" min="40" max="90" step="1" value="72">
+              </div>
+              <div class="row">
+                <span class="row-label">코드 아래 값 텍스트 표시</span>
+                <label class="switch">
+                  <input type="checkbox" id="p-showval" checked>
+                  <span class="track"></span>
+                </label>
+              </div>
             </div>
-
-            <div class="field">
-              <label>바코드 포맷</label>
-              <select id="p-fmt">
-                <option value="CODE128" selected>CODE128 (표준)</option>
-                <option value="CODE39">CODE39</option>
-                <option value="EAN13">EAN-13</option>
-                <option value="UPC">UPC</option>
-                <option value="ITF">ITF-14</option>
-                <option value="MSI">MSI</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label>코드 비율 <span class="opt" id="p-bh-v">72%</span></label>
-              <input type="range" id="p-bh" min="40" max="90" step="1" value="72" style="width:100%">
-              <div class="field-note">각 항목에서 코드 이미지가 차지하는 비율입니다. 나머지는 항목 이름과 값 텍스트에 쓰입니다.</div>
-            </div>
-
-            <label class="check" style="margin-top:4px;">
-              <input type="checkbox" id="p-showval" checked>
-              <span class="box"></span>
-              <span>코드 아래 값 텍스트 표시</span>
-            </label>
-          </div>
+            <p class="group-foot">코드 비율은 각 항목에서 코드 이미지가 차지하는 비율입니다. 나머지는 항목 이름과 값 텍스트에 쓰입니다.</p>
+          </section>
 
         </div>
 
         <!-- 미리보기 -->
         <div class="print-stage">
+          <div class="stage-area">
+            <div class="stage-wrap" id="stage-wrap"></div>
+          </div>
           <div class="stage-bar">
             <span class="stage-info">
               용지 <b id="stage-size">50 × 30 mm</b> · 수량 <b id="stage-qty">1</b>장 · 미리보기 <b id="stage-zoom">100%</b><span id="stage-codes"></span>
             </span>
-            <span class="tag" id="stage-hint">화면에 보이는 그대로 인쇄됩니다</span>
-          </div>
-          <div class="stage-area">
-            <div class="stage-wrap" id="stage-wrap"></div>
+            <span class="stage-hint" id="stage-hint">화면에 보이는 그대로 인쇄됩니다</span>
           </div>
         </div>
 
@@ -1183,6 +1408,8 @@ textarea::placeholder { color: var(--faint); }
   const PREFIX_A = '179-RCRT1-';   // 소스 A 자동 접두어
   const MAX_PER_SOURCE = 100;
   const MM_PX = 96 / 25.4;         // 1mm 를 CSS px 로
+  // 바코드 아래 사람이 읽는 값 — 이미지로 복사할 때도 보이도록 시스템 고정폭 글꼴을 쓴다
+  const MONO_FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
   const LS = {
     theme:   'bennett.theme',
     prefix:  'bennett.prefixA',
@@ -1211,6 +1438,20 @@ textarea::placeholder { color: var(--faint); }
   }
 
   /* ==========================================================
+     슬라이더 — 노브 왼쪽 트랙을 채운다
+     ========================================================== */
+  function paintRange(el) {
+    const min = parseFloat(el.min) || 0;
+    const max = parseFloat(el.max) || 100;
+    const p = max > min ? ((parseFloat(el.value) - min) / (max - min)) * 100 : 0;
+    el.style.setProperty('--p', p + '%');
+  }
+  function paintRanges() { $$('input[type="range"]').forEach(paintRange); }
+  document.addEventListener('input', (e) => {
+    if (e.target && e.target.type === 'range') paintRange(e.target);
+  });
+
+  /* ==========================================================
      토스트
      ========================================================== */
   const toastBox = $('#toasts');
@@ -1230,7 +1471,7 @@ textarea::placeholder { color: var(--faint); }
      테마
      ========================================================== */
   const root = document.documentElement;
-  root.setAttribute('data-theme', store.get(LS.theme, 'dark'));
+  root.setAttribute('data-theme', store.get(LS.theme, root.getAttribute('data-theme') || 'light'));
   $('#theme-btn').addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
@@ -1289,6 +1530,14 @@ textarea::placeholder { color: var(--faint); }
   const prefixToggle = $('#prefix-toggle');
 
   const SRC_NAMES = ['소스 A', '소스 B', '소스 C'];
+
+  const EMPTY_HTML =
+    '<div class="empty">' +
+      '<div class="empty-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">' +
+      '<path d="M3 5v14M6.5 5v14M10 5v14M13.5 5v10M17 5v14M20.5 5v14" stroke-linecap="round"/></svg></div>' +
+      '<h3>아직 생성된 바코드가 없습니다</h3>' +
+      '<p>위 입력창에 값을 넣으면 자동으로 생성됩니다</p>' +
+    '</div>';
 
   // ---- 접두어 ----
   prefixToggle.checked = store.get(LS.prefix, true);
@@ -1420,13 +1669,7 @@ textarea::placeholder { color: var(--faint); }
     grid.classList.toggle('blank', total === 0);
 
     if (total === 0) {
-      grid.innerHTML =
-        '<div class="empty">' +
-          '<div class="empty-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">' +
-          '<path d="M3 5v14M6.5 5v14M10 5v14M13.5 5v10M17 5v14M20.5 5v14" stroke-linecap="round"/></svg></div>' +
-          '<h3>아직 생성된 바코드가 없습니다</h3>' +
-          '<p>위 입력창에 값을 넣으면 자동으로 생성됩니다</p>' +
-        '</div>';
+      grid.innerHTML = EMPTY_HTML;
       $('#copyall-btn').disabled = true;
       return;
     }
@@ -1499,12 +1742,12 @@ textarea::placeholder { color: var(--faint); }
         width: settings.bw,
         height: settings.bh,
         displayValue: settings.showval,
-        font: 'IBM Plex Mono',
+        font: MONO_FONT,
         fontSize: 15,
         textMargin: 4,
         margin: 0,
         background: '#00000000',
-        lineColor: '#16150F'
+        lineColor: '#1D1D1F'
       });
       sizedSvg(svg);
       svg.dataset.natw = svg.getAttribute('width');
@@ -1618,6 +1861,7 @@ textarea::placeholder { color: var(--faint); }
     root.style.setProperty('--card-w', '380px');
     $('#showval').checked = true;
     saveSettings();
+    paintRanges();
 
     generate();
     toast('초기화했습니다', 'ok');
@@ -1885,7 +2129,7 @@ textarea::placeholder { color: var(--faint); }
         width: 2,
         height: 100,
         displayValue: showText,
-        font: 'IBM Plex Mono',
+        font: MONO_FONT,
         fontSize: 18,
         textMargin: 2,
         margin: 0,
@@ -2171,6 +2415,7 @@ textarea::placeholder { color: var(--faint); }
   /* ==========================================================
      시작
      ========================================================== */
+  paintRanges();
   generate();
   renderPreview();
 
